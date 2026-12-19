@@ -1,10 +1,20 @@
 # Format
 
+The language tools preview adds a read-only check mode to the formatter CLI.
+
 This crate lays out Rattle source. To format files in place, give their full paths:
 
 ```sh
 bazel run //tools/format/cli:rattle_format -- FILE..
 ```
+
+To check formatting without changing any files, pass `--check` anywhere before the optional `--` separator.
+
+```sh
+bazel run //tools/format/cli:rattle_format -- --check "$PWD/src/lib.rt"
+```
+
+The check lists each file that would change. It exits with status 0 if all files are formatted and 1 if any file needs formatting or cannot be processed. Unknown options stop the command before it writes any files. Use `--` before paths that start with `-`.
 
 ## Big ideas
 

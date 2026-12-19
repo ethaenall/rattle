@@ -13,7 +13,10 @@ Rules:
 | `AGENTS.md` | edited | Point agents at this fork's process and checks |
 | `CLAUDE.md` | edited | This fork's merge rules: topic branch, PR, CI, merge commit |
 | `NOTICE` | edited | Upstream's notice kept; a paragraph saying this is a community fork added |
-| `README.md` | edited | Fork name, how to contribute, roadmap and governance links |
+| `README.md` | edited | Fork introduction, community links and preview quick start |
+| `rattle/tools/format/README.md` | edited | Document non-writing formatting checks and literal file arguments |
+| `rattle/tools/format/cli/BUILD.bazel` | edited | Exercise the format CLI on temporary files |
+| `rattle/tools/format/cli/src/main.rt` | edited | Parse options before writing and add check mode |
 | `rattle/REPO.bazel` | edited | `tests/packages` is a module of its own (#69) |
 | `rattle/docs/REFERENCE.md` | edited | How to use a package through Buzztail (#69) |
 | `rattle/examples/zlib/benchmark/README.md` | edited | Document the warm-up for large files (#90) |

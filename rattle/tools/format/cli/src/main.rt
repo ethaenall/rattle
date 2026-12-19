@@ -1,7 +1,8 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! `rattle_format FILE..` formats each file in place.
+//! Modified in the language tools preview to support read-only checks.
+//! `rattle_format [--check] [--] FILE..` checks or formats each file.
 
 #![targets("x86_64-linux")]
 #![total(derives)]
@@ -18,18 +19,32 @@ fn main() -> ExitCode {
         return fail("can't read the arguments as UTF-8");
     };
     arguments.next();
-    let paths: Vec<String> = arguments.collect();
-    if paths.is_empty() || paths[0].starts_with("--") {
-        return fail("usage: rattle_format FILE..");
+    // Parse the whole command before writing. A trailing --check must apply to every file.
+    let mut paths = Vec::new();
+    let mut options = true;
+    let mut check = false;
+    for argument in arguments {
+        if options && argument.as_str() == "--" {
+            options = false;
+        } else if options && argument.as_str() == "--check" {
+            check = true;
+        } else if options && argument.starts_with("-") {
+            return fail(&format!("unknown option `{argument}` (use -- before a path like this)"));
+        } else {
+            paths.push(argument);
+        }
     }
-    format_all(&paths)
+    if paths.is_empty() {
+        return fail("usage: rattle_format [--check] [--] FILE..");
+    }
+    format_all(&paths, check)
 }
 
 #[unconfined]
-fn format_all(paths: &[String]) -> ExitCode {
+fn format_all(paths: &[String], check: bool) -> ExitCode {
     let mut status = ExitCode::SUCCESS;
     for path in paths {
-        if let Err(reason) = format_file(path) {
+        if let Err(reason) = format_file(path, check) {
             status = fail(&format!("{path}: {reason}"));
         }
     }
@@ -37,12 +52,13 @@ fn format_all(paths: &[String]) -> ExitCode {
 }
 
 #[unconfined]
-fn format_file(path: &str) -> Result<(), String> {
+fn format_file(path: &str, check: bool) -> Result<(), String> {
     let text = fs::read_to_string(path).map_err(|error| format!("{error}"))?;
     let source = SourceFile::new(text).map_err(|_| String::from("it is too large"))?;
 
     match format::format(&source) {
         Ok(output) if output.as_str() == source.as_str() => Ok(()),
+        Ok(_) if check => Err(String::from("needs formatting")),
         Ok(output) => fs::write(path, output.as_str().as_bytes()).map_err(
             |error| format!("{error}"),
         ),
