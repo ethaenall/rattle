@@ -1,0 +1,58 @@
+{
+  "name": "Rattle",
+  "scopeName": "source.rattle",
+  "patterns": [
+    { "include": "#contracts" },
+    { "include": "source.rust" }
+  ],
+  "injections": {
+    "L:source.rattle meta.function.definition.rust -comment -string -meta.contract.rattle": {
+      "patterns": [{ "include": "#contracts" }]
+    }
+  },
+  "repository": {
+    "contracts": {
+      "patterns": [
+        {
+          "name": "meta.contract.rattle",
+          "begin": "(?<![.#:])\\b(requires|ensures|always|canceled|panics_only_if|total_if|spec)\\b\\s*\\*?\\s*([a-zA-Z_]\\w*)?\\s*\\{",
+          "beginCaptures": {
+            "1": { "name": "keyword.control.contract.rattle" },
+            "2": { "name": "entity.name.function.clause.rattle" }
+          },
+          "end": "\\}",
+          "patterns": [{ "include": "#antt" }]
+        },
+        {
+          "name": "meta.contract.rattle",
+          "begin": "\\b(ghost(?:\\s+\\w+\\s*[:=])?|prove\\s*!|for\\s+\"[^\"]*\")\\s*\\{",
+          "beginCaptures": { "1": { "name": "keyword.control.contract.rattle" } },
+          "end": "\\}",
+          "patterns": [{ "include": "#antt" }]
+        },
+        { "name": "storage.modifier.rattle", "match": "\\b(ghost|pin)\\b" }
+      ]
+    },
+    "blockComment": {
+      "name": "comment.block.antt.rattle",
+      "begin": "\\{-",
+      "end": "-\\}",
+      "patterns": [{ "include": "#blockComment" }]
+    },
+    "antt": {
+      "patterns": [
+        { "include": "#blockComment" },
+        { "name": "comment.line.double-dash.rattle", "match": "(?<![^\\s(){}.;,@⦃⦄])--.*$" },
+        { "name": "string.quoted.double.rattle", "match": "\"(?:[^\"\\\\]|\\\\.)*\"" },
+        { "name": "string.quoted.single.rattle", "match": "b'(?:[^'\\\\]|\\\\.)'" },
+        { "name": "variable.other.quoted.rattle", "match": "«[^»]*»" },
+        { "begin": "\\{", "end": "\\}", "patterns": [{ "include": "#antt" }] },
+        { "name": "keyword.control.grammar.rattle", "match": "\\b(from|use|as|in|let|elim|record|unfold)\\b" },
+        { "name": "variable.language.rattle", "match": "\\b(result|specs|types|now|old|new)\\b" },
+        { "name": "support.type.rattle", "match": "[ℕℤ⊤⊥]" },
+        { "name": "constant.numeric.rattle", "match": "\\b[0-9]+\\b" },
+        { "name": "keyword.operator.rattle", "match": "[≡≢≤≥→↔↦⊎×λ∷]" }
+      ]
+    }
+  }
+}

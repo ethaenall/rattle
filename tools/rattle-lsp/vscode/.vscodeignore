@@ -1,0 +1,5 @@
+.npm-cache/**
+.gitignore
+test/**
+bundle.js
+package-lock.json
