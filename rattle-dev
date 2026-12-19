@@ -1,0 +1,35 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Keep paths supplied by the caller relative to their working directory.
+set -eu
+root=$(CDPATH='' cd -P "$(dirname "$0")" && pwd)
+cmd=${1:-help}
+if [ "$#" -gt 0 ]; then shift; fi
+case "$cmd" in
+  doctor) exec python3 -I -B "$root/tools/rattle-doctor/doctor.py" "$@" ;;
+  display) exec python3 -I -B "$root/tools/rattle-display/align.py" "$@" ;;
+  lsp) exec python3 -E -s -B -u "$root/tools/rattle-lsp/server.py" "$@" ;;
+  outline) exec python3 -E -s -B "$root/tools/rattle-lsp/server.py" --outline "$@" ;;
+  compare) exec python3 -E -s -B "$root/tools/rattle-lsp/compare.py" "$@" ;;
+  test)
+    cd "$root"
+    for suite in tools/rattle-doctor tools/rattle-display tools/rattle-lsp; do
+      python3 -E -s -B -m unittest discover -s "$suite" -p 'test_*.py'
+    done
+    exec python3 -E -s -B tools/rattle-lsp/check_corpus.py ;;
+  help|-h|--help)
+    cat <<'HELP'
+Rattle developer preview
+
+  rattle-dev doctor [--editor] [--json]   Inspect the local environment
+  rattle-dev outline FILE.rt              Print declarations and contracts as JSON
+  rattle-dev compare OLD.rt NEW.rt        Show function signature and contract edits
+  rattle-dev lsp                          Serve open editor buffers over stdio
+  rattle-dev display [-- COMMAND ...]     Align diagnostic carets for the terminal
+  rattle-dev test                         Run tool tests and check source ranges
+
+These tools do not build or verify a Rattle program.
+HELP
+    ;;
+  *) echo 'Unknown command. Run rattle-dev --help.' >&2; exit 2 ;;
+esac

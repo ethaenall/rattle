@@ -1,4 +1,44 @@
-# Open Rattle: open source Rattle you can contribute to
+# Rattle developer preview
+
+**[Ethan Birchenall](https://github.com/ethaenall) · [Try Signal Lab](https://ethaenall.github.io/signal-lab/) · [Merged UI contribution](https://github.com/openrattles/rattle/pull/404) · [Editor setup](tools/rattle-lsp/vscode/README.md)**
+
+Read a function’s contracts while you edit, see how they changed in a review, and check what your computer can run before starting a compiler build. This experimental branch builds on [Open Rattle](https://github.com/openrattles/rattle) at [the merge of #412](https://github.com/openrattles/rattle/pull/412). It keeps the original compiler, standard library and proof system.
+
+## Try it in a minute
+
+```sh
+git clone --single-branch --branch preview/language-tools --filter=blob:none https://github.com/ethaenall/rattle.git rattle-preview
+cd rattle-preview
+./rattle-dev doctor --editor
+./rattle-dev outline rattle/examples/chunks/src/lib.rt
+```
+
+Python 3.9+ and a POSIX shell are enough for the commands above. In the outline, find `each_chunk`. Its header says each chunk must have a positive size. The named requirement, postcondition and panic condition stay with the declaration, even when the body contains nested contracts.
+
+## What you can do
+
+| Task | Where to start |
+| --- | --- |
+| Check the requirements for building from source | [Run the doctor](tools/rattle-doctor/README.md) with `./rattle-dev doctor`. It reports the platform, resources, tools and missing checkout files. |
+| Navigate code in VS Code | [Rattle Source](tools/rattle-lsp/vscode/README.md) adds highlighting, symbol search, completion, contract hover and definition lookup in open files. |
+| Review changes to function contracts | [Compare two source files](tools/rattle-lsp/README.md) with `./rattle-dev compare before.rt after.rt`. Body-only edits stay out of this view. |
+| Read a compiler error with wide characters | [Align terminal carets](tools/rattle-display/README.md) with `./rattle-dev display < errors.txt`. Editor coordinates stay unchanged. |
+| Check formatting without rewriting files | [Formatter CLI](rattle/tools/format/README.md) now parses options before writing. The native test still needs a Linux build. |
+| Explore reactive UI scheduling | [Signal Lab](https://ethaenall.github.io/signal-lab/) runs the [merged memo and effect engine](stack/ui-state/README.md) in WebAssembly. Compare 100,000 writes in your browser. |
+
+## Evidence and limits
+
+Run `./rattle-dev test` from a trusted checkout with Git, Python 3.9+ and a Rust compiler supporting edition 2024. It runs 34 tool tests and checks 104,087 source ranges across 7,597 Rattle files, including 130 example files. Those counts describe this snapshot. Range checks test the declarations returned by the indexer. The indexer can miss symbols and does not resolve types or certify programs.
+
+The [VS Code client](tools/rattle-lsp/vscode/README.md) has four additional tests. A separate [editor test](tools/rattle-lsp/README.md) exercised both the development extension and a packaged VSIX on macOS. The diagnostic tests use extracted renderer routines compiled with Rust. The formatter argument handling was exercised with a Rust harness and fixture results. The [native formatter regression test](rattle/tools/format/cli/check_test.sh), full x86-64 Linux bootstrap and AnTT proof build remain unverified.
+
+This is an independent preview by @ethaenall. OpenAI Codex (GPT-6) and its agents assisted with implementation, review, tests and documentation. The upstream project and its contributors retain their attribution. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [the upstream file change list](FORK-CHANGES.md).
+
+---
+
+## Original Open Rattle introduction
+
+### Open Rattle
 
 [![GitHub stars](https://img.shields.io/github/stars/openrattles/rattle?style=flat)](https://github.com/openrattles/rattle/stargazers) [![Website](https://img.shields.io/badge/web-openrattles.com-c2410c)](https://openrattles.com/)
 
