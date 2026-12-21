@@ -51,8 +51,8 @@ meta:
   checker: python3 -B .github/scripts/functionality_checklist.py --check
   row_count: 346
   openrattle_state_counts:
-    "Yes": 242
-    "No": 95
+    "Yes": 243
+    "No": 94
     "Owner don't need it": 7
     "Owner added function": 1
     "Owner override": 0
@@ -2854,9 +2854,14 @@ rows:
     area: frontend
     feature: "Intervals and timeouts owned by a component, stopped when it unmounts"
     rust: "Rust UI libraries: interval and timeout hooks"
-    openrattle: "No"
+    openrattle: "Yes"
     issue: 893
-    reason: "stack/ui-state has no timer hook; coroutines must sleep and loop."
+    origin: fork
+    evidence: [stack/ui-state/src/timers.rs]
+    test_file: stack/ui-state/src/tests/timers.rs
+    test_name: removing_a_parent_cancels_its_descendants_timers_and_releases_their_bodies
+    reason: "Scope::interval and Scope::timeout keep a timer in the component's state, so removing the component or any above it cancels the timer and releases its callback; a rerender keeps the beat. The renderer drives time through Timers::advance and next_deadline: there is no clock or thread of its own."
+    achieved_at: 2026-12-21
   - id: ui-write-in-render-warning
     area: frontend
     feature: "Warn when a component writes a signal while it renders"
